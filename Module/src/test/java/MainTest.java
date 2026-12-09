@@ -12,7 +12,6 @@ class MainTest {
         return n;
     }
 
-    // returns the value paired with key in the chain, or null if absent
     static String lookup(HashNode<Integer, String> chain, int key) {
         for (HashNode<Integer, String> c = chain; c != null; c = c.rest()) {
             if (c.key() == key) {
@@ -46,7 +45,7 @@ class MainTest {
         t.setItem(1, "one");
         assertTrue(t.contains(1));
         assertFalse(t.contains(2));
-        assertFalse(t.contains(9));  // same slot as 1, different key
+        assertFalse(t.contains(9));  
     }
 
 
