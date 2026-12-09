@@ -15,13 +15,19 @@ public class HashTable<K, V> implements MyMap<K, V> {
   static <K, V> boolean chainContains(HashNode<K, V> chain, K key) {
     return switch (chain) {
       case null -> false;
-      case HashNode<K, V>(K k, V v, HashNode<K, V> rest) -> k.equals(key) || chainContains(rest, key);
+      case HashNode<K, V>(K k, V v, HashNode<K, V> rest) -> {
+        if (k.equals(key)) {
+          yield true;
+        } else {
+          yield chainContains(rest, key);
+        }
+      }
     };
   }
 
   static <K, V> V chainGet(HashNode<K, V> chain, K key) {
     return switch (chain) {
-      case null -> throw new IllegalArgumentException("key not found: " + key);
+      case null -> throw new IllegalArgumentException("key not found");
       case HashNode<K, V>(K k, V v, HashNode<K, V> rest) -> {
         if (k.equals(key)) {
           yield v;
@@ -58,9 +64,8 @@ public class HashTable<K, V> implements MyMap<K, V> {
     };
   }
 
-
   private int indexFor(K key) {
-    return Math.floorMod(key.hashCode(), table.length);
+    return Math.abs(key.hashCode()) % table.length;
   }
 
   @Override
@@ -68,16 +73,16 @@ public class HashTable<K, V> implements MyMap<K, V> {
     return chainGet(table[indexFor(key)], key);
   }
 
- @Override
+  @Override
   public void setItem(K key, V value) {
-    if (chainContains(table[indexFor(key)], key)) {
+    if (contains(key)) {
       int i = indexFor(key);
       table[i] = chainReplace(table[i], key, value);
     } else {
       if (size + 1 > table.length) {
         doubleCapacity();
       }
-      int i = indexFor(key);      // recomputed: the table length may have changed
+      int i = indexFor(key);
       table[i] = new HashNode<>(key, value, table[i]);
       size++;
     }
@@ -85,22 +90,19 @@ public class HashTable<K, V> implements MyMap<K, V> {
 
   @SuppressWarnings("unchecked")
   private void doubleCapacity() {
-    HashNode<K, V>[] bigger = new HashNode[table.length * 2];
-    for (HashNode<K, V> chain : table) {
-      HashNode<K, V> current = chain;
-      while (current != null) {
-        int i = Math.floorMod(current.key().hashCode(), bigger.length);
-        bigger[i] = new HashNode<>(current.key(), current.value(), bigger[i]);
-        current = current.rest();
-      }
+    HashNode<K, V> old = entries();
+    table = new HashNode[table.length * 2];
+    size = 0;
+    while (old != null) {
+      setItem(old.key(), old.value());
+      old = old.rest();
     }
-    table = bigger;
   }
 
   @Override
   public void removeItem(K key) {
     if (!contains(key)) {
-      throw new IllegalArgumentException("key not found: " + key);
+      throw new IllegalArgumentException("key not found");
     }
     int i = indexFor(key);
     table[i] = chainRemove(table[i], key);
@@ -120,8 +122,8 @@ public class HashTable<K, V> implements MyMap<K, V> {
   @Override
   public HashNode<K, V> entries() {
     HashNode<K, V> result = null;
-    for (HashNode<K, V> chain : table) {
-      HashNode<K, V> current = chain;
+    for (int i = 0; i < table.length; i++) {
+      HashNode<K, V> current = table[i];
       while (current != null) {
         result = new HashNode<>(current.key(), current.value(), result);
         current = current.rest();
