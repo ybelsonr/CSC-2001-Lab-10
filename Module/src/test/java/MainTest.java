@@ -45,7 +45,7 @@ class MainTest {
         t.setItem(1, "one");
         assertTrue(t.contains(1));
         assertFalse(t.contains(2));
-        assertFalse(t.contains(9));  
+        assertFalse(t.contains(9));
     }
 
 
@@ -61,7 +61,7 @@ class MainTest {
     }
 
     @Test
-    public void testResizeKeepsEverything() {
+    public void testResize() {
         HashTable<Integer, String> t = HashTable.emptyTable();
         for (int i = 0; i < 100; i++) {
             t.setItem(i, "v" + i);
