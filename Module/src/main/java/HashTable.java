@@ -98,12 +98,13 @@ public class HashTable<K, V> implements MyMap<K, V> {
   }
 
   @Override
-  public V removeItem(K key) {
-    V value = getItem(key);       // throws if the key is missing
+  public void removeItem(K key) {
+    if (!contains(key)) {
+      throw new IllegalArgumentException("key not found: " + key);
+    }
     int i = indexFor(key);
     table[i] = chainRemove(table[i], key);
     size--;
-    return value;
   }
 
   @Override

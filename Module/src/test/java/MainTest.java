@@ -55,7 +55,7 @@ class MainTest {
         HashTable<Integer, String> t = HashTable.emptyTable();
         t.setItem(1, "one");
         t.setItem(2, "two");
-        assertEquals("one", t.removeItem(1));
+        t.removeItem(1);
         assertEquals(1, t.size());
         assertFalse(t.contains(1));
         assertTrue(t.contains(2));
